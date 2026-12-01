@@ -1,0 +1,14 @@
+[Unit]
+Description=SevaPath 5-Minute Health & Operational Security Monitor Timer (Phase 5.4)
+Documentation=file:///opt/sevapath/docs/OPERATIONAL_SECURITY.md
+Requires=sevapath-monitor.service
+
+[Timer]
+# 5-minute periodic schedule starting 2 minutes after boot
+OnBootSec=2min
+OnUnitActiveSec=5min
+Persistent=true
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,46 @@
+[Unit]
+Description=SevaPath Periodic Health & Operational Security Monitor (Phase 5.4)
+Documentation=file:///opt/sevapath/docs/OPERATIONAL_SECURITY.md
+After=network.target sevapath.service
+
+[Service]
+Type=oneshot
+User=sevapath
+Group=sevapath
+WorkingDirectory=/opt/sevapath/current
+EnvironmentFile=-/etc/sevapath/production.env
+ExecStart=/opt/sevapath/venv/bin/python /opt/sevapath/current/deployment/scripts/monitor_health.py
+
+# Execution Limits
+TimeoutSec=60
+
+# Security & Sandboxing Hardening (Read-Only Enforcement)
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+NoNewPrivileges=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+
+# Filesystem Access Boundaries (Strictly Read-Only Access, Zero Database Writes)
+# - /opt/sevapath: application code and read-only SQLite database instance/WAL metadata
+# - /var/backups/sevapath: local backup manifests in archive/
+# - /etc/sevapath: production.env and read-only rclone config (no /etc/letsencrypt needed; TLS uses local HTTPS probe)
+ReadOnlyPaths=/opt/sevapath /opt/sevapath/shared/instance /var/backups/sevapath /etc/sevapath
+# Temporary storage for process runtime only
+ReadWritePaths=/tmp
+
+# Logging
+StandardOutput=journal
+StandardError=journal
